@@ -1,13 +1,13 @@
 ## Dart Implementation Layer
 
-Abstract Fully Homomorphic Encryption (Afhe) implements the C interface, [fhe](./Abstract-C.md) in Dart.
+Abstract Fully Homomorphic Encryption (Afhe) package implements the C interface, [fhe](./Abstraction.md) in Dart.
 
 The [adapter](https://refactoring.guru/design-patterns/adapter) design of this library interfaces with the abstraction layer, written in C. Using [dart:ffi](https://pub.dev/packages/ffi), Dart can execute C functions, reference memory addresses of C objects, and convert primitive data types.
 
 ```mermaid
 
 ---
-title: Afhe Adapter
+title: Figure 1 - Adapter
 ---
 
 classDiagram
@@ -51,8 +51,8 @@ class Afhe {
     Scheme scheme
     Pointer library
 
-    FHE(Backend)
-    FHE(Backend, Scheme)
+    Afhe(Backend)
+    Afhe(Backend, Scheme)
 
     genContext(Map): void
     genKeys()
