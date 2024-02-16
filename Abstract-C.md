@@ -1,8 +1,8 @@
 ## C/C++ Abstraction Layer
 
-Abstract Fully Homomorphic Encryption Library (AFHE)
+Abstract Fully Homomorphic Encryption (Afhe) defines a set of commands to perform basic functionalities of existing Fully Homomorphic Encryption (FHE) libraries.
 
-The [bridge](https://refactoring.guru/design-patterns/bridge) design of this library implements an abstraction layer over existing Fully Homomorphic Encryption (FHE) libraries. Through abstraction, we can interface with various backend libraries via the same function calls. The interface layer, FHE, exposes Afhe concrete classes, ex. Aseal, lower level C function to be consumed by the Implementation Layer. Through the use of pointers, we can create/destroy/reference Afhe objects from Dart.
+The [bridge](https://refactoring.guru/design-patterns/bridge) design of this library implements an abstraction layer over existing FHE libraries. Through abstraction, we can interface with various backend libraries via the same function calls. The interface layer, FHE, exposes Afhe concrete classes, ex. Aseal, lower level C function to be consumed by the Implementation Layer. Through the use of pointers, we can create/destroy/reference Afhe objects from [Dart](./Implementation-Dart.md).
 
 ```mermaid
 
@@ -10,7 +10,6 @@ The [bridge](https://refactoring.guru/design-patterns/bridge) design of this lib
 title: Afhe Bridge
 ---
 classDiagram
-Afhe <|-- SEAL
 
 class backend_t {
     <<Enumeration>>
@@ -33,10 +32,6 @@ class Plaintext{
 class Ciphertext{
     size(): Int
 }
-
-scheme_t --> Afhe
-Plaintext --> Afhe
-Ciphertext --> Afhe
 
 class Afhe {
     <<Abstract>>
@@ -78,8 +73,15 @@ class FHE {
     add_subtract(backend_t, Afhe, Ciphertext, Plaintext): Ciphertext
 }
 
-Afhe --> FHE
-backend_t --> FHE
+Afhe --* "1" backend_t: Must have
+Afhe --* "1" scheme_t: Must have
+
+Afhe --o "1..*" Plaintext: Contains
+Afhe --o "1..*" Ciphertext: Contains
+
+SEAL --|> Afhe: Inherits
+FHE ..> "1..*" Afhe: Depends on
+
 
 ```
 

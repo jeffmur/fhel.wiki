@@ -1,8 +1,8 @@
 ## Dart Implementation Layer
 
-Abstract Fully Homomorphic Encryption (Afhe) implements the C interface, [fhe](./c-layer.md).
+Abstract Fully Homomorphic Encryption (Afhe) implements the C interface, [fhe](./Abstract-C.md) in Dart.
 
-The [adapter](https://refactoring.guru/design-patterns/adapter) design of this library interfaces with the abstraction layer. Using [dart:ffi](https://pub.dev/packages/ffi), Dart can execute C functions, reference memory addresses of C objects, and convert primitive data types.
+The [adapter](https://refactoring.guru/design-patterns/adapter) design of this library interfaces with the abstraction layer, written in C. Using [dart:ffi](https://pub.dev/packages/ffi), Dart can execute C functions, reference memory addresses of C objects, and convert primitive data types.
 
 ```mermaid
 
@@ -41,12 +41,12 @@ class Scheme {
     Scheme(String)
 }
 
-Plaintext --> FHE
-Ciphertext --> FHE
-Backend --> FHE
-Scheme --> FHE
+Afhe --* "1" Backend: Must have
+Afhe --* "1" Scheme: Must have
+Afhe --o "1..n" Plaintext: Contains
+Afhe --o "1..n" Ciphertext: Contains
 
-class FHE {
+class Afhe {
     Backend backend
     Scheme scheme
     Pointer library
@@ -67,11 +67,22 @@ class FHE {
     subtractPlain(Ciphertext, Plaintext): Ciphertext
 }
 
+class Seal~Afhe~{
+    Seal(Scheme)
+
+    plain(String): Plaintext
+    cipher(): Ciphertext
+}
+
+Seal --|> Afhe: Inherits
+
 ```
 
 **Legend**:
 
-* `FHE`: Models the desired backend FHE library and encryption schemas. Enables callers execute basic FHE functionalities.
+* `Seal`: Instanciates Microsoft SEAL backend library, exposes additional methods to simplify api.
+
+* `Afhe`: Models the desired backend FHE library and encryption schemas. Enables callers execute basic FHE functionalities.
 
 * `Plaintext`: Represents a plaintext value and contains a Pointer with the memory address of AFHE Plaintext.
 
