@@ -210,7 +210,7 @@ class FHE {
     add(backend_t, AFHE, Ciphertext, Ciphertext): Ciphertext
     add_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
     subtract(backend_t, AFHE, Ciphertext, Ciphertext): Ciphertext
-    add_subtract(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
+    subtract_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
 }
 
 AFHE --* "1" backend_t: Must have
