@@ -71,6 +71,7 @@ class Ciphertext {
     Pointer library
 
     Ciphertext(Backend)
+    size(): int
 }
 
 class Backend {
@@ -102,15 +103,19 @@ class Afhe {
 
     genContext(Map): void
     genKeys()
+    genRelinKeys()
     encrypt(Plaintext): Ciphertext
     decrypt(Ciphertext): Plaintext
     invariantNoiseBudget(Ciphertext): int
+    relinearize(Ciphertext): Ciphertext
     encodeVecInt(List~int~): Plaintext
     decodeVecInt(Plaintext, int): List~int~
     add(Ciphertext, Ciphertext): Ciphertext
     addPlain(Ciphertext, Plaintext): Ciphertext
     subtract(Ciphertext, Ciphertext): Ciphertext
     subtractPlain(Ciphertext, Plaintext): Ciphertext
+    multiply(Ciphertext, Ciphertext): Ciphertext
+    multiplyPlain(Ciphertext, Plaintext): Ciphertext
 }
 
 class Seal~Afhe~{
@@ -179,13 +184,16 @@ class AFHE {
 
     ContextGen(scheme_t): string
     KeyGen(): void
+    RelinKeyGen(): void
     encrypt(Plaintext): void
     decrypt(Ciphertext): void
     invariant_noise_budget(Ciphertext): int
+    relinearize(Ciphertext): Ciphertext
     encode_int(vector~uint64_t~, Plaintext): void
     decode_int(Plaintext, vector~uint64~): void
     add(Ciphertext, Ciphertext, Ciphertext): void
     subtract(Ciphertext, Ciphertext, Ciphertext): void
+    multiply(Ciphertext, Ciphertext, Ciphertext): void
 }
 
 class SEAL~AFHE~{
@@ -202,15 +210,19 @@ class FHE {
     init_ciphertext(backend_t): Ciphertext
     generate_context(backend_t, AFHE, scheme_t): String
     generate_keys(backend_t, AFHE): void
+    generate_relin_keys(backend, AFHE): void
     encrypt(backend_t, AFHE, Plaintext): Ciphertext
     decrypt(backend_t, AFHE, Ciphertext): Plaintext
     invariant_noise_budget(backend_t, AFHE, Ciphertext): int
+    relinearize(backend_t, Afhe, ACiphertext): Ciphertext
     encode_int(backend_t, AFHE, uint64_t, int): Plaintext
     decode_int(backend_t, AFHE, Plaintext): unint64
     add(backend_t, AFHE, Ciphertext, Ciphertext): Ciphertext
     add_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
     subtract(backend_t, AFHE, Ciphertext, Ciphertext): Ciphertext
     subtract_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
+    multiply(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
+    multiply_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
 }
 
 AFHE --* "1" backend_t: Must have
