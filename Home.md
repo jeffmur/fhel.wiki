@@ -21,27 +21,28 @@ Figure 1 demonstrates a simplified example of how Dart, `Afhe`, performs C calls
 
 ---
 title: Figure 1 - Foreign Function Interface Between Dart & C/C++ Libraries
+config:
+  theme: neutral
 ---
-
 sequenceDiagram
-participant Afhe
-participant FHE
-participant SEAL
+participant Afhe_Dart
+participant fhe_C
+participant SEAL_C
 
 %% Data Flow
-Afhe->>FHE: init_backend <br> backend_t::seal
-FHE->>SEAL: Create Object
-activate SEAL
-SEAL->>FHE: Memory Address<br>0x12345
-note over Afhe,FHE: Store address as a Pointer<br>Referenced on subsequent calls
-Afhe->>FHE: generate_context()<br>{polyModDegree, ptMod}
-FHE->>SEAL: ContextGen()<br>{4096, 1024}
-SEAL->>FHE: Validate Parameters
-FHE->>Afhe: success: valid
-FHE->>Afhe: [afhe_context] error: reason
-Afhe->>FHE: FHE.free()
-FHE->>SEAL: Destroy Object
-deactivate SEAL
+Afhe_Dart->>fhe_C: init_backend <br> backend_t::seal
+fhe_C->>SEAL_C: Create Object
+activate SEAL_C
+SEAL_C->>fhe_C: Memory Address<br>0x12345
+note over Afhe_Dart,fhe_C: Store address as a Pointer<br>Referenced on subsequent calls
+Afhe_Dart->>fhe_C: generate_context()<br>{polyModDegree, ptMod}
+fhe_C->>SEAL_C: ContextGen()<br>{4096, 1024}
+SEAL_C->>fhe_C: Validate Parameters
+fhe_C->>Afhe_Dart: success: valid
+fhe_C->>Afhe_Dart: error: reason
+Afhe_Dart->>fhe_C: free()
+fhe_C->>SEAL_C: Destroy Object
+deactivate SEAL_C
 ```
 
 ## Adapter
