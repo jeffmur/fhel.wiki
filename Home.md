@@ -54,94 +54,46 @@ The [adapter](https://refactoring.guru/design-patterns/adapter) design of this l
 
 ---
 title: Figure 2 - Adapter
+config:
+  theme: neutral
 ---
-
 classDiagram
-class Plaintext {
-    String text
-    Backend backend
-    Pointer obj
+direction LR
+    class Seal_Dart~Afhe_Dart~ {
+	    int backend = 0
+	    Seal(Scheme)
+    }
+    class Afhe_Dart {
+	    int backend
+	    String scheme
+	    Pointer library
+	    Afhe(int, string)
+	    subtractPlain(Ciphertext, Plaintext): Ciphertext
+	    square(Ciphertext): Ciphertext
+	    encodeDouble(double): Plaintext
+    }
+    class fhe_C {
+        subtract_plain(Pointer, Ciphertext, Ciphertext): Ciphertext
+	    square(Pointer, Ciphertext): Ciphertext
+	    encode_double(Pointer, double, int): Plaintext
+    }
 
-    Plaintext(Backend, String)
-    Plaintext(Backend, Pointer)
-}
+	<<Abstract>> Afhe_Dart
+	<<Interface>> fhe_C
 
-class Ciphertext {
-    Backend backend
-    Pointer library
+    Seal_Dart --|> Afhe_Dart : inherit
+    Afhe_Dart --> fhe_C : invoke
 
-    Ciphertext(Backend)
-    size(): int
-}
-
-class Backend {
-    int value
-    String name
-
-    Backend(String)
-}
-
-class Scheme {
-    int value
-    String name
-
-    Scheme(String)
-}
-
-Afhe --* "1" Backend: Must have
-Afhe --* "1" Scheme: Must have
-Afhe --o "1..n" Plaintext: Contains
-Afhe --o "1..n" Ciphertext: Contains
-
-class Afhe {
-    Backend backend
-    Scheme scheme
-    Pointer library
-
-    Afhe(Backend)
-    Afhe(Backend, Scheme)
-
-    genContext(Map): void
-    genKeys()
-    genRelinKeys()
-    encrypt(Plaintext): Ciphertext
-    decrypt(Ciphertext): Plaintext
-    invariantNoiseBudget(Ciphertext): int
-    relinearize(Ciphertext): Ciphertext
-    encodeVecInt(List~int~): Plaintext
-    decodeVecInt(Plaintext, int): List~int~
-    add(Ciphertext, Ciphertext): Ciphertext
-    addPlain(Ciphertext, Plaintext): Ciphertext
-    subtract(Ciphertext, Ciphertext): Ciphertext
-    subtractPlain(Ciphertext, Plaintext): Ciphertext
-    multiply(Ciphertext, Ciphertext): Ciphertext
-    multiplyPlain(Ciphertext, Plaintext): Ciphertext
-}
-
-class Seal~Afhe~{
-    Seal(Scheme)
-
-    plain(String): Plaintext
-    cipher(): Ciphertext
-}
-
-Seal --|> Afhe: Inherits
 
 ```
 
 **Legend**:
 
-* `Seal`: Instanciates Microsoft SEAL backend library, exposes additional methods to simplify api.
+* `Seal_Dart`: Instanciates Microsoft SEAL backend library, exposes additional methods to simplify api.
 
-* `Afhe`: Models the desired backend FHE library and encryption schemas. Enables callers execute basic FHE functionalities.
+* `Afhe_Dart`: Models the desired backend FHE library and encryption schemas. Enables callers execute basic FHE functionalities.
 
-* `Plaintext`: Represents a plaintext value and contains a Pointer with the memory address of AFHE Plaintext.
-
-* `Ciphertext`: Represents an encrypted ciphertext value and contains a Pointer with the memory address of AFHE Ciphertext.
-
-* `Backend`: Contains integer and string value to convert to C Enum backend, for example `backend_t::seal`.
-
-* `Scheme`: Contains integer and string value to convert to C Enum scheme, for example `scheme_t::bfv`.
+* `fhe_C`: Interface layer between Dart and C, exposes basic functionalities of the desired backend library.
 
 ## Bridge
 
@@ -153,8 +105,11 @@ The [bridge](https://refactoring.guru/design-patterns/bridge) design of this lib
 
 ---
 title: Figure 3 - Bridge
+config:
+    theme: neutral
 ---
 classDiagram
+direction LR
 
 class backend_t {
     <<Enumeration>>
@@ -170,82 +125,34 @@ class scheme_t {
     CKKS
 }
 
-class Plaintext{
-    to_string(): String
-}
-
-class Ciphertext{
-    size(): Int
-}
-
-class AFHE {
+class Afhe_C {
     <<Abstract>>
-    scheme_t scheme
-
-    ContextGen(scheme_t): string
-    KeyGen(): void
-    RelinKeyGen(): void
-    encrypt(Plaintext): void
-    decrypt(Ciphertext): void
-    invariant_noise_budget(Ciphertext): int
-    relinearize(Ciphertext): Ciphertext
-    encode_int(vector~uint64_t~, Plaintext): void
-    decode_int(Plaintext, vector~uint64~): void
-    add(Ciphertext, Ciphertext, Ciphertext): void
-    subtract(Ciphertext, Ciphertext, Ciphertext): void
-    multiply(Ciphertext, Ciphertext, Ciphertext): void
+    int scheme_t
+    subtract(Ciphertext, Plaintext): Ciphertext
+    square(Pointer, Ciphertext): Ciphertext
+    encode_double(Pointer, double, int): Plaintext
 }
 
-class SEAL~AFHE~{
-    setPublicKey(seal::PublicKey)
-    setSecretKey(seal::SecretKey)
+class SEAL_C~Afhe_C~ {
+    int backend_t = 0
 }
 
-class FHE {
-    <<interface>>
-    backend_t_from_string(String): backend_t
-    scheme_t_from_string(String): scheme_t
-    init_backend(backend_t): AFHE
-    init_plaintext(backend_t): Plaintext
-    init_ciphertext(backend_t): Ciphertext
-    generate_context(backend_t, AFHE, scheme_t): String
-    generate_keys(backend_t, AFHE): void
-    generate_relin_keys(backend, AFHE): void
-    encrypt(backend_t, AFHE, Plaintext): Ciphertext
-    decrypt(backend_t, AFHE, Ciphertext): Plaintext
-    invariant_noise_budget(backend_t, AFHE, Ciphertext): int
-    relinearize(backend_t, Afhe, ACiphertext): Ciphertext
-    encode_int(backend_t, AFHE, uint64_t, int): Plaintext
-    decode_int(backend_t, AFHE, Plaintext): unint64
-    add(backend_t, AFHE, Ciphertext, Ciphertext): Ciphertext
-    add_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
-    subtract(backend_t, AFHE, Ciphertext, Ciphertext): Ciphertext
-    subtract_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
-    multiply(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
-    multiply_plain(backend_t, AFHE, Ciphertext, Plaintext): Ciphertext
+class OpenFHE_C~Afhe_C~ {
+    int backend_t = 1
 }
 
-AFHE --* "1" backend_t: Must have
-AFHE --* "1" scheme_t: Must have
+Afhe_C --* "1" backend_t: must have
+Afhe_C --* "1" scheme_t: must have
 
-AFHE --o "1..*" Plaintext: Contains
-AFHE --o "1..*" Ciphertext: Contains
-
-SEAL --|> AFHE: Inherits
-FHE ..> "1..*" AFHE: Depends on
-
-
+SEAL_C ..|> Afhe_C: realize
+OpenFHE_C ..|> Afhe_C: realize
 ```
 
 **Legend**:
 
-* `AFHE`: An abstract class representing the main functionality of the library. It has an integer attribute scheme_t that determines the encryption scheme(s) are supported. It provides methods for generating keys, encrypting and decrypting data, and performing addition operations.
+* `Afhe_C`: An abstract class representing the main functionality of the library. It has an integer attribute scheme_t that determines the encryption scheme(s) are supported. It provides methods for generating keys, encrypting and decrypting data, and performing addition operations.
 
-* `SEAL`: A concrete, refined abstraction, class that extends Afhe and represents a specific implementation of the library using the SEAL encryption scheme. It provides its own implementations of the encryption, decryption, and addition methods.
-
-* `FHE`: An interface that defines a method get_backend for obtaining an instance of Afhe based on a given backend library type, SEAL, that will execute the appropriate function call.
-
-* `Plaintext` & `Ciphertext`: An abstract class representing the basic functionality of text objects. Used as the main interface for backend required parameters.
+* `SEAL_C`: A concrete, refined abstraction, class that extends Afhe and represents a specific implementation of the library using the SEAL encryption scheme. It provides its own implementations of the encryption, decryption, and addition methods.
 
 * `backend_t`: An enumeration class representing different Fully Homomorphic Encryption libraries.
 
